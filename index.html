@@ -186,6 +186,7 @@ footer .wrap{padding-block:18px}
 .aw-hon .k{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .aw-hon b{display:block;font-size:16px}
 .aw-hon .line{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.aw-hon .line img,.psline img{width:18px;height:18px;object-fit:contain;vertical-align:-4px;margin-right:4px}
 table.aj td.l{min-width:180px}
 table.aj td.pos{font-weight:800;color:var(--muted);text-align:center;width:44px}
 table.aj tbody tr.grp td{border-top:2px solid var(--rule)}
@@ -312,7 +313,7 @@ async function load(){
   PS=await fetch("data/postseason.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{years:{}}).catch(()=>({years:{}}));
   const addAw=(p,a)=>{if(p&&PL[p])(AWP.get(p)||AWP.set(p,[]).get(p)).push(a)};
   for(const [ys,d] of Object.entries(AW.years)){const y=+ys;
-    addAw(d.mvp,{y,k:"mvp",txt:"MVP"}); addAw(d.poy,{y,k:"poy",txt:"Pitcher of the Year"});
+    addAw(d.mvp,{y,k:"mvp",txt:"MVP"}); addAw(d.poy,{y,k:"poy",txt:"Pitcher of the Year"}); if(d.cupMvp)addAw(d.cupMvp.p,{y,k:"cmvp",txt:"Jackson Cup MVP",t:d.cupMvp.t});
     for(const s of d.allJackson)addAw(s.p,{y,k:"aj"+s.tier,txt:`All-Jackson ${s.tier===1?"1st":"2nd"} Team (${s.pos})`,t:s.t})}
   const ys=new Set(), outs={};
   for(const r of BAT){PL[r.p].bat.push(r);ys.add(r.y);(TS[r.t+"-"+r.y]??={t:r.t,y:r.y,bat:[],pit:[]}).bat.push(r)}
@@ -441,7 +442,7 @@ function home(){
   </div>
   ${(()=>{const ay=Object.keys(AW.years).map(Number).sort((a,b)=>b-a)[0];if(!ay)return "";const d=AW.years[ay];
     const hon=(k,p,pit)=>p&&PL[p]?`<div class="aw-hon"><div class="headshot">${headshot(p,d.allJackson.find(s=>s.p===p)?.t||lastTeam(PL[p]))}</div><div><span class="k">${ay} ${k}</span><b>${plink(p)}</b><div class="line">${awLine(p,ay,pit)}</div></div></div>`:"";
-    return `<section><h2>${ay} award winners</h2><div class="aw-top">${hon("MVP",d.mvp,false)}${hon("Pitcher of the Year",d.poy,true)}</div><p class="note"><a href="#awards-${ay}">${ay} All-Jackson teams →</a> · <a href="#awards">All awards →</a></p></section>`})()}
+    return `<section><h2>${ay} award winners</h2><div class="aw-top">${hon("MVP",d.mvp,false)}${hon("Pitcher of the Year",d.poy,true)}${cupHon(d.cupMvp,ay)}</div><p class="note"><a href="#awards-${ay}">${ay} All-Jackson teams →</a> · <a href="#awards">All awards →</a></p></section>`})()}
   <section><h2>${last} leaders${IN_PROG.has(last)?" "+tag:""}</h2><div class="grid g4">${boardHTML("b",BSTATS[0],last,5)}${boardHTML("b",BSTATS[4],last,5)}${boardHTML("p",PSTATS[0],last,5)}${boardHTML("p",PSTATS[2],last,5)}</div>
   <p class="note"><a href="#leaders">All leaderboards →</a></p></section>`;
 }
@@ -530,7 +531,7 @@ function franchisePage(fid){
   const ybyCols=[c("Year",r=>`<a href="#ts-${r.t.toLowerCase()}-${r.y}">${r.y}</a>`,{a:"l",v:r=>r.y}),c("Team",r=>`${timg(r.t)}${esc(tname(r.t))}`,{a:"l",v:r=>tname(r.t)}),
     c("G",r=>gCell(r),{v:r=>r.partial?r.rec:SEASON_G,t:"Team games (42-game seasons; in-progress seasons show games played)"}),c("W",r=>r.T.p.W,{v:r=>r.T.p.W,t:"Wins"}),c("L",r=>r.T.p.L,{v:r=>r.T.p.L,t:"Losses"}),c("W-L%",r=>pct(r.T.p.WLP),{v:r=>r.T.p.WLP??-1,t:"Winning percentage"}),c("R",r=>r.T.b.R,{v:r=>r.T.b.R}),c("HR",r=>r.T.b.HR,{v:r=>r.T.b.HR}),c("BA",r=>avg(r.T.b.BA),{v:r=>r.T.b.BA}),
     c("OPS",r=>avg(r.T.b.OPS),{v:r=>r.T.b.OPS}),c("ERA",r=>f2(r.T.p.ERA),{v:r=>r.T.p.ERA}),c("SO",r=>r.T.p.K,{v:r=>r.T.p.K,t:"Pitching strikeouts"}),
-    c("Postseason",r=>psTag(psResult(r.t,r.y)),{a:"l",v:r=>({champ:3,cup:2,semi:1})[psResult(r.t,r.y)]||0}),
+    c("Postseason",r=>psTag(psResult(r.t,r.y),r.t,r.y),{a:"l",v:r=>({champ:3,cup:2,semi:1})[psResult(r.t,r.y)]||0}),
     c("Top HR hitter",r=>r.hr?`${plink(r.hr.p)} (${r.hr.HR})`:"—",{a:"l",v:false}),c("Top winner",r=>r.w?`${plink(r.w.p)} (${r.w.W}-${r.w.L})`:"—",{a:"l",v:false})];
   const inF=r=>codes.includes(r.t);
   const filt=(min,lab,isB)=>Object.assign(a=>a.rows.some(inF),{row:inF,qual:s=>isB?s.PA>=min:s.OUTS>=min,minLabel:lab});
@@ -569,7 +570,7 @@ function teamSeason(code,y){
   app.innerHTML=`
   <div class="band"><div class="art"><img src="${logoUrl(code,"monogram",true)}" alt=""></div>
    <div class="txt"><span class="eyebrow"><a href="#s-${y}">${y} JWL season</a></span><h1>${y} ${esc(tname(code))}</h1>
-   <p>Franchise: <a href="#t-${fid.toLowerCase()}">${esc(curName(f))}</a> · ${ts.partial?`${ts.rec} of ${ts.games} games played (season in progress)`:`${ts.games} games`} · ${ts.bat.length} batters, ${ts.pit.length} pitchers</p>${psTag(psResult(code,y))?`<p>${psTag(psResult(code,y))}</p>`:""}</div></div>
+   <p>Franchise: <a href="#t-${fid.toLowerCase()}">${esc(curName(f))}</a> · ${ts.partial?`${ts.rec} of ${ts.games} games played (season in progress)`:`${ts.games} games`} · ${ts.bat.length} batters, ${ts.pit.length} pitchers</p>${psTag(psResult(code,y))?`<p>${psTag(psResult(code,y),code,y)}</p>`:""}</div></div>
   <div class="pager"><span>${pv?`← <a href="#ts-${pv.t.toLowerCase()}-${pv.y}">${pv.y} ${esc(tname(pv.t))}</a>`:""}</span><span>${nx?`<a href="#ts-${nx.t.toLowerCase()}-${nx.y}">${nx.y} ${esc(tname(nx.t))}</a> →`:""}</span></div>
   <div class="summary"><div class="lab">Team</div>${[["R",T.b.R],["HR",T.b.HR],["BA",avg(T.b.BA)],["OPS",avg(T.b.OPS)],["ERA",f2(T.p.ERA)],["SO",T.p.K],["WHIP",f2(T.p.WHIP)]].map(([k,v])=>`<div class="s"><b>${k}</b><span>${v}</span></div>`).join("")}</div>
   <section><h2>Batting</h2>${table(bc,bRows,{foot:[{p:null,y,s:T.b}]})}</section>
@@ -588,7 +589,7 @@ function seasonPage(y){
   const boards=[...BSTATS.slice(0,6).map(d=>boardHTML("b",d,y,5)),...PSTATS.slice(0,6).map(d=>boardHTML("p",d,y,5))].join("");
   const psd=PS.years[y];
   app.innerHTML=`<h1>${y} JWL Season${anyPartial?" "+tag:""}</h1>
-  ${psd?`<p style="margin:8px 0 0"><span class="cup champ">Jackson Cup</span> ${timg(psd.champion)}<b><a href="#ts-${psd.champion.toLowerCase()}-${y}">${esc(tname(psd.champion))}</a></b> def. ${esc(tname(psd.cup.find(c=>c!==psd.champion)))} · <span class="muted">Playoffs: ${psd.playoffs.map(c=>esc(tname(c))).join(", ")}</span></p>`:""}
+  ${psd?`<p class="psline" style="margin:8px 0 0"><span class="cup champ">Jackson Cup</span> ${timg(psd.champion)}<b><a href="#ts-${psd.champion.toLowerCase()}-${y}">${esc(tname(psd.champion))}</a></b> def. ${esc(tname(psd.cup.find(c=>c!==psd.champion)))} · <span class="muted">Playoffs: ${psd.playoffs.map(c=>esc(tname(c))).join(", ")}</span></p>${psd.series?`<ul class="small psline" style="margin:6px 0 0;padding-left:18px">${psd.series.map(x=>`<li><b>${esc(x.round)}</b>${x.best?` <span class="muted">(${x.best===1?"one game":"best of "+x.best})</span>`:""}: ${timg(x.w)}${esc(tname(x.w))} def. ${timg(x.l)}${esc(tname(x.l))}, ${esc(x.score)}</li>`).join("")}</ul>`:""}`:""}
   <div class="pager"><span>${i>0?`← <a href="#s-${YEARS[i-1]}">${YEARS[i-1]}</a>`:""}</span><span>${i<YEARS.length-1?`<a href="#s-${YEARS[i+1]}">${YEARS[i+1]}</a> →`:""}</span></div>
   <div class="summary"><div class="lab">League</div>${[["Teams",tss.length],["Games",SG[y]],["HR",lg.b.HR],["BA",avg(lg.b.BA)],["OPS",avg(lg.b.OPS)],["ERA",f2(lg.p.ERA)]].map(([k,v])=>`<div class="s"><b>${k}</b><span>${v}</span></div>`).join("")}</div>
   ${AW.years[y]?`<section>${awardsYearHTML(y,{head:false}).replace('<div class="aw-top">','<h2>Awards</h2><div class="aw-top">')}</section>`:""}
@@ -633,6 +634,8 @@ function awLine(p,y,pitcher){
 function awSlot(s,y,d){if(!s)return `<td class="l muted">—</td><td></td>`;
   const star=s.p===d.mvp?`<span class="star" title="MVP">MVP</span>`:s.p===d.poy?`<span class="star" title="Pitcher of the Year">POY</span>`:"";
   return `<td class="l">${s.t?timg(s.t):""}${plink(s.p)}${star}</td><td class="l muted small">${awLine(s.p,y,s.pos==="SP"||s.pos==="RP")}</td>`}
+function cupHon(c,y){if(!c||!PL[c.p])return "";
+  return `<div class="aw-hon"><div class="headshot">${headshot(c.p,c.t)}</div><div><span class="k">${y} Jackson Cup MVP</span><b>${plink(c.p)}</b><div class="line">${c.t?timg(c.t)+esc(tname(c.t))+" · ":""}${esc(c.line||"")}</div></div></div>`}
 function awardsYearHTML(y,{head=true}={}){
   const d=AW.years[y]; if(!d)return "";
   const hon=(k,p)=>{if(!p||!PL[p])return "";const t=d.allJackson.find(s=>s.p===p)?.t||lastTeam(PL[p]);
@@ -642,7 +645,7 @@ function awardsYearHTML(y,{head=true}={}){
   for(const ps of pos){const f=d.allJackson.filter(s=>s.pos===ps&&s.tier===1), sc=d.allJackson.filter(s=>s.pos===ps&&s.tier===2), n=Math.max(f.length,sc.length);
     for(let i=0;i<n;i++)rows+=`<tr class="${i===0?"grp":""}"><td class="pos">${i===0?ps:""}</td>${awSlot(f[i],y,d)}${awSlot(sc[i],y,d)}</tr>`}
   return `${head?`<h2><a href="#s-${y}" style="color:inherit">${y}</a> JWL Awards</h2>`:""}
-  <div class="aw-top">${hon("MVP",d.mvp)}${hon("Pitcher of the Year",d.poy)}</div>
+  <div class="aw-top">${hon("MVP",d.mvp)}${hon("Pitcher of the Year",d.poy)}${cupHon(d.cupMvp,y)}</div>
   <div class="tw"><table class="st aj"><thead><tr><th>Pos</th><th class="l">1st Team All-Jackson</th><th class="l">${y} line</th><th class="l">2nd Team All-Jackson</th><th class="l">${y} line</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function awardsPage(y){
@@ -652,7 +655,7 @@ function awardsPage(y){
   const show=y&&AW.years[y]?[y]:ys;
   const mvps=ys.map(x=>({y:x,d:AW.years[x]}));
   app.innerHTML=`<h1>JWL Awards</h1>
-  <p class="muted" style="margin:6px 0 0">Each season the league names an MVP, a Pitcher of the Year, and 1st and 2nd Team All-Jackson at every position. All-Jackson picks lean on offense, with defense judged from each player's real MLB season, since the JWL doesn't keep fielding stats.</p>
+  <p class="muted" style="margin:6px 0 0">Each season the league names an MVP, a Pitcher of the Year, a Jackson Cup MVP (from 2008), and 1st and 2nd Team All-Jackson at every position. All-Jackson picks lean on offense, with defense judged from each player's real MLB season, since the JWL doesn't keep fielding stats.</p>
   <div class="yearnav"><a href="#awards">All years</a>${ys.map(x=>`<a href="#awards-${x}">${x}</a>`).join("")}</div>
   ${y?"":`<section><h2>MVP &amp; Pitcher of the Year by season</h2>${table([
     c("Year",r=>`<a href="#awards-${r.y}">${r.y}</a>`,{a:"l",v:r=>r.y}),
@@ -664,9 +667,9 @@ function awardsPage(y){
 }
 function playerAwards(id){
   const a=(AWP.get(id)||[]).slice().sort((x,y)=>x.y-y.y||(x.k<y.k?1:-1)); if(!a.length)return "";
-  const n1=a.filter(x=>x.k==="aj1").length,n2=a.filter(x=>x.k==="aj2").length,nm_=a.filter(x=>x.k==="mvp").length,np=a.filter(x=>x.k==="poy").length;
-  const sumTxt=[nm_&&`${nm_}× MVP`,np&&`${np}× Pitcher of the Year`,n1&&`${n1}× All-Jackson 1st Team`,n2&&`${n2}× 2nd Team`].filter(Boolean).join(" · ");
-  return `<section><h2>Awards &amp; honors</h2><p class="muted small" style="margin:0 0 8px">${sumTxt}</p><div class="chips">${a.map(x=>`<a class="chip ${x.k==="mvp"||x.k==="poy"?"gold":""}" style="padding-left:${x.t?4:9}px" href="#awards-${x.y}">${x.t?timg(x.t):""}${x.y} · ${esc(x.txt)}</a>`).join("")}</div></section>`;
+  const n1=a.filter(x=>x.k==="aj1").length,n2=a.filter(x=>x.k==="aj2").length,nm_=a.filter(x=>x.k==="mvp").length,np=a.filter(x=>x.k==="poy").length,nc=a.filter(x=>x.k==="cmvp").length;
+  const sumTxt=[nm_&&`${nm_}× MVP`,np&&`${np}× Pitcher of the Year`,nc&&`${nc}× Jackson Cup MVP`,n1&&`${n1}× All-Jackson 1st Team`,n2&&`${n2}× 2nd Team`].filter(Boolean).join(" · ");
+  return `<section><h2>Awards &amp; honors</h2><p class="muted small" style="margin:0 0 8px">${sumTxt}</p><div class="chips">${a.map(x=>`<a class="chip ${x.k==="mvp"||x.k==="poy"||x.k==="cmvp"?"gold":""}" style="padding-left:${x.t?4:9}px" href="#awards-${x.y}">${x.t?timg(x.t):""}${x.y} · ${esc(x.txt)}</a>`).join("")}</div></section>`;
 }
 /* ---------- postseason ---------- */
 const TROPHY=`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10v2h3.5v3.5A4.5 4.5 0 0 1 16.3 12a5 5 0 0 1-3.3 2.9V18h3.5v2h-9v-2H11v-3.1A5 5 0 0 1 7.7 12 4.5 4.5 0 0 1 3.5 7.5V4H7V2zm0 4H5.5v1.5A2.5 2.5 0 0 0 7 9.8V6zm10 0v3.8a2.5 2.5 0 0 0 1.5-2.3V6H17z"/><rect x="6" y="21" width="12" height="2" rx="1" fill="currentColor"/></svg>`;
@@ -675,7 +678,7 @@ const PS_LABEL={champ:"Won Jackson Cup",cup:"Lost Jackson Cup",semi:"Lost semifi
 function psResult(code,y){const d=PS.years[y];if(!d)return null;const f=frOf(code),inF=c=>frOf(c)===f;
   if(inF(d.champion))return "champ"; if(d.cup.some(inF))return "cup"; if(d.playoffs.some(inF))return "semi"; return "none"}
 function psCode(fid,y){const d=PS.years[y];return d&&d.playoffs.find(c=>frOf(c)===fid)}
-const psTag=r=>r&&r!=="none"?`<span class="cup ${r==="champ"?"champ":r==="cup"?"cupl":"semi"}">${PS_LABEL[r]}</span>`:"";
+const psTag=(r,code,y)=>r&&r!=="none"?`<span class="cup ${r==="champ"?"champ":r==="cup"?"cupl":"semi"}">${(code&&PS.years[y]?.lost?.[code])||PS_LABEL[r]}</span>`:"";
 function psTotals(fid){const o={po:[],cup:[],won:[]};for(const [ys,d] of Object.entries(PS.years)){const y=+ys,r=psResult(fid,y);if(!r||r==="none")continue;o.po.push(y);if(r!=="semi")o.cup.push(y);if(r==="champ")o.won.push(y)}return o}
 function championsPage(){
   document.title="Champions · JWL";
@@ -688,13 +691,13 @@ function championsPage(){
   const fc=c=>`<a href="#t-${c.f.id.toLowerCase()}">${timg(c.f.id)}${esc(curName(c.f))}</a>`;
   const yl=a=>a.length?a.slice().sort((x,y)=>x-y).join(", "):"—";
   app.innerHTML=`<h1>Jackson Cup Champions</h1>
-  <p class="muted" style="margin:6px 0 0">Four teams make the playoffs each season. The semifinal winners meet for the Jackson Cup.</p>
+  <p class="muted" style="margin:6px 0 0">Four teams make the playoffs each season. Through 2007 the semifinal winners met for the Jackson Cup. Since 2008 the bracket is the Eliminator: the #4 seed plays #3, the winner plays #2, and that winner plays #1 for the Cup.</p>
   <section><div class="champ-card"><img src="${logoUrl(last.d.champion,"mascot")}" alt=""><div><span class="k">${last.y} Jackson Cup champion</span><b><a href="#ts-${last.d.champion.toLowerCase()}-${last.y}">${esc(tname(last.d.champion))}</a></b><span class="small muted">def. ${esc(tname(last.ru))}</span></div></div></section>
   <section><h2>Results by season</h2>${table([
     c("Year",r=>`<a href="#s-${r.y}">${r.y}</a>`,{a:"l",v:r=>r.y}),
     c("Jackson Cup champion",r=>`<b>${tl(r.d.champion,r.y)}</b>`,{a:"l",v:r=>tname(r.d.champion)}),
     c("Runner-up",r=>r.ru?tl(r.ru,r.y):"—",{a:"l",v:r=>tname(r.ru||"")}),
-    c("Lost in semifinals",r=>r.semi.map(x=>tl(x,r.y)).join(" · "),{a:"l",v:false})],rows)}</section>
+    c("Other playoff teams",r=>r.semi.map(x=>tl(x,r.y)+(r.d.lost?.[x]?` <span class="small muted">(${esc(r.d.lost[x].replace(/^Lost /,"lost "))})</span>`:"")).join(" · "),{a:"l",v:false})],rows)}</section>
   <section><h2>Franchise postseason history</h2>${table([
     c("Franchise",fc,{a:"l",v:x=>curName(x.f)}),
     c("Playoff apps",x=>x.t.po.length,{v:x=>x.t.po.length,t:"Playoff appearances"}),

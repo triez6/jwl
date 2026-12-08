@@ -1150,6 +1150,209 @@
      "t": "SW"
     }
    ]
+  },
+  "2008": {
+   "mvp": "matt-holliday",
+   "poy": "johan-santana",
+   "cupMvp": {
+    "p": "ryan-braun",
+    "t": "FB",
+    "line": ".294/.333/.882, 2 HR, 7 RBI in the Jackson Cup sweep"
+   },
+   "allJackson": [
+    {
+     "pos": "SP",
+     "tier": 1,
+     "p": "johan-santana",
+     "t": "FB"
+    },
+    {
+     "pos": "SP",
+     "tier": 2,
+     "p": "dan-haren",
+     "t": "BH"
+    },
+    {
+     "pos": "SP",
+     "tier": 1,
+     "p": "jake-peavy",
+     "t": "FB"
+    },
+    {
+     "pos": "SP",
+     "tier": 2,
+     "p": "curt-schilling",
+     "t": "BH"
+    },
+    {
+     "pos": "SP",
+     "tier": 1,
+     "p": "c-c-sabathia",
+     "t": "SB"
+    },
+    {
+     "pos": "SP",
+     "tier": 2,
+     "p": "kelvim-escobar",
+     "t": "ED"
+    },
+    {
+     "pos": "SP",
+     "tier": 1,
+     "p": "cole-hamels",
+     "t": "AGI"
+    },
+    {
+     "pos": "SP",
+     "tier": 2,
+     "p": "josh-beckett",
+     "t": "ED"
+    },
+    {
+     "pos": "RP",
+     "tier": 1,
+     "p": "bobby-jenks",
+     "t": "MH"
+    },
+    {
+     "pos": "RP",
+     "tier": 2,
+     "p": "jonathan-papelbon",
+     "t": "MH"
+    },
+    {
+     "pos": "RP",
+     "tier": 1,
+     "p": "jose-valverde",
+     "t": "ED"
+    },
+    {
+     "pos": "RP",
+     "tier": 2,
+     "p": "david-riske",
+     "t": "MH"
+    },
+    {
+     "pos": "RP",
+     "tier": 1,
+     "p": "carlos-marmol",
+     "t": "AGI"
+    },
+    {
+     "pos": "RP",
+     "tier": 2,
+     "p": "takashi-saito",
+     "t": "SB"
+    },
+    {
+     "pos": "C",
+     "tier": 1,
+     "p": "victor-martinez",
+     "t": "HST"
+    },
+    {
+     "pos": "C",
+     "tier": 2,
+     "p": "jorge-posada",
+     "t": "FB"
+    },
+    {
+     "pos": "1B",
+     "tier": 1,
+     "p": "albert-pujols",
+     "t": "FB"
+    },
+    {
+     "pos": "1B",
+     "tier": 2,
+     "p": "prince-fielder",
+     "t": "AGI"
+    },
+    {
+     "pos": "2B",
+     "tier": 1,
+     "p": "placido-polanco",
+     "t": "AGI"
+    },
+    {
+     "pos": "2B",
+     "tier": 2,
+     "p": "dustin-pedroia",
+     "t": "BH"
+    },
+    {
+     "pos": "3B",
+     "tier": 1,
+     "p": "chipper-jones",
+     "t": "SW"
+    },
+    {
+     "pos": "3B",
+     "tier": 2,
+     "p": "miguel-cabrera",
+     "t": "SB"
+    },
+    {
+     "pos": "SS",
+     "tier": 1,
+     "p": "alex-rodriguez",
+     "t": "ED"
+    },
+    {
+     "pos": "SS",
+     "tier": 2,
+     "p": "carlos-guillen",
+     "t": "ED"
+    },
+    {
+     "pos": "OF",
+     "tier": 1,
+     "p": "matt-holliday",
+     "t": "SB"
+    },
+    {
+     "pos": "OF",
+     "tier": 2,
+     "p": "grady-sizemore",
+     "t": "SW"
+    },
+    {
+     "pos": "OF",
+     "tier": 1,
+     "p": "magglio-ordonez",
+     "t": "AGI"
+    },
+    {
+     "pos": "OF",
+     "tier": 2,
+     "p": "vladimir-guerrero",
+     "t": "FB"
+    },
+    {
+     "pos": "OF",
+     "tier": 1,
+     "p": "barry-bonds",
+     "t": "AGI"
+    },
+    {
+     "pos": "OF",
+     "tier": 2,
+     "p": "brad-hawpe",
+     "t": "BH"
+    },
+    {
+     "pos": "DH",
+     "tier": 1,
+     "p": "carlos-pena",
+     "t": "FB"
+    },
+    {
+     "pos": "DH",
+     "tier": 2,
+     "p": "jim-thome",
+     "t": "BH"
+    }
+   ]
   }
  }
 }
